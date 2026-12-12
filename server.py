@@ -2,9 +2,10 @@ import logging
 import os
 import json
 import hashlib
+import re
 
 import mysql.connector
-from flask import Flask, jsonify, request, send_from_directory, session
+from flask import Flask, abort, jsonify, request, send_from_directory, session
 
 API_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -46,7 +47,16 @@ def prediction_page():
 
 @app.route('/api/<path:filename>')
 def api_assets(filename):
+    if filename not in {'index.html', 'styles.css', 'login.js', 'app.js'}:
+        abort(404)
     return send_from_directory(API_DIR, filename)
+
+
+@app.route('/api/assets/charts/<filename>')
+def chart_asset(filename):
+    if not re.fullmatch(r'shap_[0-9]+\.png', filename):
+        abort(404)
+    return send_from_directory(os.path.join(API_DIR, 'assets', 'charts'), filename)
 
 
 @app.route('/api/predictions', methods=['GET'])
