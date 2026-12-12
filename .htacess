@@ -1,0 +1,7 @@
+Options -ExecCGI
+RemoveHandler .py
+RemoveType .py
+
+<FilesMatch "\.py$">
+    Require all denied
+</FilesMatch>
