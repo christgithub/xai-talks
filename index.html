@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Participant Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <section class="login-page">
+        <div class="login-card">
+            <p class="eyebrow">XGBoost Classification</p>
+            <h1>Participant Login</h1>
+            <p class="login-subtitle">Sign in to review prediction results.</p>
+
+            <form id="login-form" class="login-form">
+                <label for="participant-id">Participant ID</label>
+                <input id="participant-id" name="participant_id" type="number" min="1" required autocomplete="username">
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" required autocomplete="current-password">
+
+                <p id="login-error" class="login-error" role="alert" hidden></p>
+                <button type="submit" class="login-button">Login</button>
+            </form>
+        </div>
+    </section>
+
+    <script src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Results</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="hero">
+        <div class="hero-content">
+            <p class="eyebrow">XGBoost Classification</p>
+            <h1>Prediction Results</h1>
+            <p class="subtitle">Explore prediction explanations and local feature contributions.</p>
+        </div>
+        <div class="rating-progress" aria-label="Prediction rating progress">
+            <div class="rating-progress-heading">
+                <span>Rated so far</span>
+                <strong id="rated-count">0</strong>
+                <span id="rating-total">of 0</span>
+            </div>
+            <div class="rating-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+                <div id="rating-progress-fill" class="rating-progress-fill"></div>
+            </div>
+        </div>
+        <div id="participant-id" class="participant-id" aria-label="Logged-in participant">Logged in as: ID —</div>
+        <button id="logout-button" type="button" class="logout-button">Logout</button>
+    </header>
+
+    <main>
+        <section id="status" class="status" role="status">Loading results…</section>
+
+        <section id="summary" class="summary" hidden>
+            <article><span id="total-count">0</span><strong>Total predictions</strong></article>
+            <article><span id="class-count">0</span><strong>Predicted classes</strong></article>
+            <article><span id="base-count">0</span><strong>SHAP explanations</strong></article>
+        </section>
+
+        <section id="results" class="results-grid" aria-live="polite"></section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
