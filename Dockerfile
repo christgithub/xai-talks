@@ -12,5 +12,4 @@ COPY api ./api
 
 EXPOSE 8081
 
-CMD ["python", "api/server.py"]
-
+CMD ["python", "-m", "api.http.server"]

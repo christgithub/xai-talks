@@ -7,12 +7,54 @@ import re
 import mysql.connector
 from flask import Flask, abort, jsonify, request, send_from_directory, session
 
-API_DIR = os.path.dirname(os.path.abspath(__file__))
+from api.http.mysql_credentials import load_mysql_credential
+
+API_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_SECRET_FILE = os.path.join(API_DIR, 'secrets', 'api_session_secret')
+QUERY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'queries.sql')
+QUERY_NAMES = {
+    'participant_permissions', 'predictions', 'participant_login',
+    'update_last_accessed', 'save_trust_level', 'get_trust_levels',
+}
+
+
+def load_queries():
+    with open(QUERY_FILE, encoding='utf-8') as file:
+        contents = file.read()
+    markers = list(re.finditer(r'^-- name: ([a-z_]+)\s*$', contents, re.MULTILINE))
+    if not markers or contents[:markers[0].start()].strip():
+        raise ValueError('Invalid SQL query file')
+    queries = {}
+    for index, marker in enumerate(markers):
+        name = marker.group(1)
+        end = markers[index + 1].start() if index + 1 < len(markers) else len(contents)
+        query = contents[marker.end():end].strip()
+        if name in queries or not query:
+            raise ValueError(f'Duplicate or empty SQL query: {name}')
+        queries[name] = query
+    if queries.keys() != QUERY_NAMES:
+        raise ValueError('SQL query file does not contain the expected query names')
+    return queries
+
+
+QUERIES = load_queries()
+
+
+def load_session_secret():
+    if 'API_SESSION_SECRET' in os.environ:
+        secret = os.environ['API_SESSION_SECRET']
+    else:
+        secret_file = os.getenv('API_SESSION_SECRET_FILE', DEFAULT_SECRET_FILE)
+        with open(secret_file, encoding='utf-8') as file:
+            secret = file.read().strip()
+    if not secret or not secret.strip():
+        raise ValueError('API session secret must not be empty')
+    return secret
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 app = Flask(__name__, static_folder=None)
-app.secret_key = os.getenv('API_SESSION_SECRET', 'research-project-session-secret')
+app.secret_key = load_session_secret()
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['SESSION_COOKIE_SECURE'] = False
@@ -25,8 +67,8 @@ def get_connection():
         host=os.getenv('MYSQL_HOST', 'mysql'),
         port=int(os.getenv('MYSQL_PORT', '3306')),
         database=os.getenv('MYSQL_DATABASE', 'research_project'),
-        user=os.getenv('MYSQL_USER', 'research_user'),
-        password=os.getenv('MYSQL_PASSWORD', 'research_password'),
+        user=load_mysql_credential('USER'),
+        password=load_mysql_credential('PASSWORD'),
         charset='utf8mb4'
     )
 
@@ -71,21 +113,13 @@ def get_predictions():
         cursor = connection.cursor(dictionary=True)
 
         cursor.execute(
-            "SELECT can_view_shap_explanations FROM participants WHERE id = %s",
+            QUERIES['participant_permissions'],
             (participant_id,)
         )
         participant = cursor.fetchone()
         can_view_shap = bool(participant and participant['can_view_shap_explanations'])
 
-        cursor.execute(
-            """
-            SELECT row_index, predicted_class, actual_class, base_value,
-                   shap_explanation, global_feature_importance,
-                   prediction_probabilities, trust_rating
-            FROM prediction_results
-            ORDER BY row_index, id
-            """
-        )
+        cursor.execute(QUERIES['predictions'])
 
         predictions = []
         for row in cursor.fetchall():
@@ -145,7 +179,7 @@ def login():
         connection = get_connection()
         cursor = connection.cursor(dictionary=True)
         cursor.execute(
-            "SELECT id, password, can_view_shap_explanations FROM participants WHERE id = %s",
+            QUERIES['participant_login'],
             (participant_id,)
         )
         participant = cursor.fetchone()
@@ -157,7 +191,7 @@ def login():
             return jsonify({'error': 'Wrong password, try again'}), 401
 
         cursor.execute(
-            "UPDATE participants SET last_accessed = CURRENT_TIMESTAMP WHERE id = %s",
+            QUERIES['update_last_accessed'],
             (participant_id,)
         )
         connection.commit()
@@ -194,7 +228,7 @@ def get_session():
         connection = get_connection()
         cursor = connection.cursor(dictionary=True)
         cursor.execute(
-            "SELECT can_view_shap_explanations FROM participants WHERE id = %s",
+            QUERIES['participant_permissions'],
             (participant_id,)
         )
         participant = cursor.fetchone()
@@ -236,13 +270,7 @@ def save_trust_level():
         connection = get_connection()
         cursor = connection.cursor()
         cursor.execute(
-            """
-            INSERT INTO user_trust_levels (userid, prediction_number, rating)
-            VALUES (%s, %s, %s)
-            ON DUPLICATE KEY UPDATE
-                rating = VALUES(rating),
-                timestamp = CURRENT_TIMESTAMP
-            """,
+            QUERIES['save_trust_level'],
             (participant_id, prediction_number, rating)
         )
         connection.commit()
@@ -275,12 +303,7 @@ def get_trust_levels(userid):
         connection = get_connection()
         cursor = connection.cursor(dictionary=True)
         cursor.execute(
-            """
-            SELECT userid, prediction_number, rating, timestamp
-            FROM user_trust_levels
-            WHERE userid = %s
-            ORDER BY prediction_number
-            """,
+            QUERIES['get_trust_levels'],
             (userid,)
         )
         rows = cursor.fetchall()

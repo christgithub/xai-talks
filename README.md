@@ -1,1 +1,62 @@
 # xai-talks
+
+## Session secret
+
+The API reads its session-signing key from `api/secrets/api_session_secret`.
+Flask's asset allowlist blocks access to this directory. If another web server
+serves the `api` directory directly, configure it to deny all access to
+`secrets`; do not rely on Flask's routes to protect files served by that server.
+The included `.htaccess` is only effective with Apache when overrides are enabled.
+Docker Compose mounts the file at `/run/secrets/api_session_secret`; it is not
+included in the Docker image. Create it from the project root before starting
+the API, if it does not already exist:
+
+```sh
+mkdir -p api/secrets
+chmod 700 api/secrets
+umask 077
+python3 -c "import os, secrets; fd = os.open('api/secrets/api_session_secret', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600); os.write(fd, (secrets.token_hex(32) + '\n').encode()); os.close(fd)"
+```
+
+Keep the file private and never commit or publish it. For another deployment,
+set `API_SESSION_SECRET_FILE` to a protected file path, or inject the secret
+directly through `API_SESSION_SECRET`. The environment variable takes
+precedence. The API fails to start if the secret is missing or empty. Changing
+the secret invalidates existing sessions.
+
+## Database credentials
+
+The API reads the MySQL username and password from `api/secrets/mysql_user` and
+`api/secrets/mysql_password`. These files are excluded from Git and Docker build
+images. Create them with the existing database username and password, using
+owner-only permissions:
+
+```sh
+mkdir -p api/secrets
+chmod 700 api/secrets
+umask 077
+read -r -p "MySQL username: " db_user
+printf '%s' "$db_user" > api/secrets/mysql_user
+read -r -s -p "MySQL password: " db_password; echo
+printf '%s' "$db_password" > api/secrets/mysql_password
+unset db_user db_password
+```
+
+Docker Compose mounts these files as secrets, including the password for MySQL
+initialization. For an existing MySQL data volume, the files must match the
+credentials already configured in MySQL; changing the files does not change
+the database account. If using a different username with a new volume, also
+update `MYSQL_USER` in the MySQL service. The API supports alternative paths
+through `MYSQL_USER_FILE` and `MYSQL_PASSWORD_FILE`; missing or empty files
+cause database connections to fail. As with the session key, configure any
+web server serving `api` directly to deny access to `secrets`.
+The prediction loader reads the same files, and `make docker-run` mounts them
+read-only into its container.
+
+## API SQL queries
+
+The API loads its named, parameterized queries from `http/queries.sql` at
+startup. Preserve the `-- name:` markers when editing the file and restart the
+API to apply changes. Flask does not serve this directory; any other web server
+serving `api` directly must also deny access to `http`. The included
+`http/.htaccess` applies only to Apache with overrides enabled.
