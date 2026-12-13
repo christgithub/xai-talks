@@ -64,9 +64,9 @@ app.config['SESSION_REFRESH_EACH_REQUEST'] = False
 
 def get_connection():
     return mysql.connector.connect(
-        host=os.getenv('MYSQL_HOST', 'mysql'),
+        host=os.environ['MYSQL_HOST'] if 'MYSQL_HOST' in os.environ else load_mysql_credential('HOST'),
         port=int(os.getenv('MYSQL_PORT', '3306')),
-        database=os.getenv('MYSQL_DATABASE', 'research_project'),
+        database=load_mysql_credential('DATABASE'),
         user=load_mysql_credential('USER'),
         password=load_mysql_credential('PASSWORD'),
         charset='utf8mb4'

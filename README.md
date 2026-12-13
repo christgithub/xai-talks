@@ -26,32 +26,44 @@ the secret invalidates existing sessions.
 
 ## Database credentials
 
-The API reads the MySQL username and password from `api/secrets/mysql_user` and
+The API reads the MySQL host, database name, username and password from
+`api/secrets/mysql_host`, `api/secrets/mysql_database`, `api/secrets/mysql_user` and
 `api/secrets/mysql_password`. These files are excluded from Git and Docker build
-images. Create them with the existing database username and password, using
+images. Create them with the existing database name, username and password, using
 owner-only permissions:
 
 ```sh
 mkdir -p api/secrets
 chmod 700 api/secrets
 umask 077
+read -r -p "MySQL host: " db_host
+printf '%s' "$db_host" > api/secrets/mysql_host
+read -r -p "MySQL database name: " db_name
+printf '%s' "$db_name" > api/secrets/mysql_database
 read -r -p "MySQL username: " db_user
 printf '%s' "$db_user" > api/secrets/mysql_user
 read -r -s -p "MySQL password: " db_password; echo
 printf '%s' "$db_password" > api/secrets/mysql_password
-unset db_user db_password
+unset db_host db_name db_user db_password
 ```
 
-Docker Compose mounts these files as secrets, including the password for MySQL
-initialization. For an existing MySQL data volume, the files must match the
-credentials already configured in MySQL; changing the files does not change
-the database account. If using a different username with a new volume, also
+Docker Compose mounts these files as secrets, including the database name and
+password for MySQL initialization. For an existing MySQL data volume, the
+files must match the existing database and account; changing the files does not
+rename the database or change the account. If using a different username with a new volume, also
 update `MYSQL_USER` in the MySQL service. The API supports alternative paths
-through `MYSQL_USER_FILE` and `MYSQL_PASSWORD_FILE`; missing or empty files
+through `MYSQL_HOST_FILE`, `MYSQL_DATABASE_FILE`, `MYSQL_USER_FILE` and
+`MYSQL_PASSWORD_FILE`; missing or empty files
 cause database connections to fail. As with the session key, configure any
 web server serving `api` directly to deny access to `secrets`.
 The prediction loader reads the same files, and `make docker-run` mounts them
-read-only into its container.
+read-only into its container, except for the host: `make docker-run` uses
+`MYSQL_HOST=host.docker.internal` to reach MySQL through the host's published
+port, while Compose's API uses the `mysql` service hostname. `MYSQL_HOST`
+overrides the host file wherever it is set. For the default Compose API setup,
+put `mysql` in `mysql_host`.
+When running `mysql/init.sql` or `mysql/add_users.sql` manually, select the
+database named in `mysql_database` before executing the script.
 
 ## API SQL queries
 
