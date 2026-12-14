@@ -1,15 +1,15 @@
-FROM python:3.13-slim
+FROM node:22-slim
 
-ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1 \
+ENV NODE_ENV=production \
     API_PORT=8081
 
-WORKDIR /app
+WORKDIR /app/api
 
-RUN pip install --no-cache-dir flask mysql-connector-python
+COPY api/package.json api/package-lock.json ./
+RUN npm ci --omit=dev
 
-COPY api ./api
+COPY api ./
 
 EXPOSE 8081
 
-CMD ["python", "-m", "api.http.server"]
+CMD ["node", "http/server.js"]

@@ -1,11 +1,33 @@
 # xai-talks
 
+## Node.js server
+
+The Node.js implementation is `http/server.js`. It uses the same
+SQL and secret files as the Python server and requires Node.js 18 or later:
+
+```sh
+cd api
+npm ci
+npm start
+```
+
+Set `MYSQL_HOST` and `MYSQL_PORT` for the network from which Node is running
+(for example, `localhost` and `3307` when connecting to the published Compose
+port). The Node and Python implementations use different session cookie
+formats, so users must log in again when switching servers. Docker Compose
+builds and runs the Node.js implementation. From the project root, rebuild
+and start it with:
+
+```sh
+docker compose up -d --build api
+```
+
 ## Session secret
 
 The API reads its session-signing key from `api/secrets/api_session_secret`.
-Flask's asset allowlist blocks access to this directory. If another web server
+The API's asset allowlist blocks access to this directory. If another web server
 serves the `api` directory directly, configure it to deny all access to
-`secrets`; do not rely on Flask's routes to protect files served by that server.
+`secrets`; do not rely on the API's routes to protect files served by that server.
 The included `.htaccess` is only effective with Apache when overrides are enabled.
 Docker Compose mounts the file at `/run/secrets/api_session_secret`; it is not
 included in the Docker image. Create it from the project root before starting
@@ -69,6 +91,6 @@ database named in `mysql_database` before executing the script.
 
 The API loads its named, parameterized queries from `http/queries.sql` at
 startup. Preserve the `-- name:` markers when editing the file and restart the
-API to apply changes. Flask does not serve this directory; any other web server
+API to apply changes. The API does not serve this directory; any other web server
 serving `api` directly must also deny access to `http`. The included
 `http/.htaccess` applies only to Apache with overrides enabled.

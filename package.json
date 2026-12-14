@@ -1,0 +1,17 @@
+{
+  "name": "research-project-api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node http/server.js",
+    "test": "node --test http/server.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cookie-session": "^2.1.0",
+    "express": "^4.21.2",
+    "mysql2": "^3.14.1"
+  }
+}
