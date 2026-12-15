@@ -62,7 +62,7 @@ function getConnection() {
     port,
     database: readSetting('DATABASE'),
     user: readSetting('USER'),
-    password: readSetting('PASSWORD'),
+    password: process.env.DB_PASSWORD ?? readSetting('PASSWORD'),
     charset: 'utf8mb4',
     dateStrings: true
   });
@@ -213,11 +213,9 @@ function createApp({ connect = getConnection, secret = sessionSecret() } = {}) {
   return app;
 }
 
-if (require.main === module) {
-  const app = createApp();
-  app.listen(Number(process.env.API_PORT ?? '8081'), '0.0.0.0', () => {
+const app = createApp();
+app.listen(Number(process.env.API_PORT ?? '8081'), '0.0.0.0', () => {
     console.log(`API listening on port ${process.env.API_PORT ?? '8081'}`);
-  });
-}
+});
 
 module.exports = { createApp, loadQueries };
