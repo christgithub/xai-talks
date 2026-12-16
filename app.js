@@ -6,7 +6,7 @@ let participantId = null;
 let canViewShapExplanations = false;
 
 const FLOW_FEATURE_NAMES = [
-    'Fwd IAT Mean (µs)',
+    'Fwd IAT Mean',
     'Flow IAT Mean (µs)',
     'Fwd IAT Max (µs)',
     'Flow Packets/s (packets/s)',
