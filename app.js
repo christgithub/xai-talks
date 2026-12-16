@@ -89,13 +89,18 @@ function formatNumber(value) {
     return Number.isFinite(number) ? number.toFixed(2) : '—';
 }
 
+function formatFeatureValue(value) {
+    const formatted = formatNumber(value);
+    return formatted !== '—' && Number(value) < 0 ? 'Unavailable' : formatted;
+}
+
 function renderFeatureList(features, positive) {
     if (!features?.length) {
         return '<p class="empty">No contributing features</p>';
     }
 
     return features.map(feature => `
-        <div class="feature-item" title="Feature value: ${formatNumber(feature.feature_value)}">
+        <div class="feature-item" title="Feature value: ${formatFeatureValue(feature.feature_value)}">
             <span class="feature-name">${escapeHtml(feature.feature)}</span>
             <span class="feature-value ${positive ? 'positive' : 'negative'}">
                 ${positive ? '+' : ''}${formatNumber(feature.shap_value)}
@@ -156,10 +161,10 @@ function renderGlobalImportance(features) {
     const renderColumn = (columnFeatures) => `
         <div class="feature-list">
             ${columnFeatures.map(feature => `
-                <div class="feature-item" title="Row feature value: ${formatNumber(feature.featureValue)}">
+                <div class="feature-item" title="Row feature value: ${formatFeatureValue(feature.featureValue)}">
                     <span class="global-rank">${feature.rank}</span>
                     <span class="feature-name">${escapeHtml(feature.feature)}</span>
-                    <span class="importance-value">${formatNumber(feature.featureValue)}</span>
+                    <span class="importance-value">${formatFeatureValue(feature.featureValue)}</span>
                 </div>
             `).join('')}
         </div>
