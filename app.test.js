@@ -46,3 +46,23 @@ test('prediction values and tooltips use two decimals without inventing missing 
     assert.match(contributors, /\+0\.13/);
     assert.equal(context.formatNumber(-0.25), '-0.25');
 });
+
+test('flow feature labels display units while values use original names', () => {
+    const expected = [
+        ['Fwd IAT Mean', 'Fwd IAT Mean'],
+        ['Flow IAT Mean', 'Flow IAT Mean (µs)'],
+        ['Fwd IAT Max', 'Fwd IAT Max (µs)'],
+        ['Flow Packets/s', 'Flow Packets/s (packets/s)'],
+        ['Bwd Packets/s', 'Bwd Packets/s (packets/s)'],
+        ['Flow IAT Max', 'Flow IAT Max (µs)'],
+        ['Flow Bytes/s', 'Flow Bytes/s (bytes/s)'],
+        ['Init_Win_bytes_backward', 'Init_Win_bytes_backward (bytes)'],
+        ['Flow Duration', 'Flow Duration (µs)'],
+        ['Fwd Packets/s', 'Fwd Packets/s (packets/s)']
+    ];
+    const features = expected.map(([feature], index) => ({feature, feature_value: index}));
+    const html = context.renderGlobalImportance(features);
+    const rows = [...html.matchAll(/<span class="feature-name">([^<]+)<\/span>\s*<span class="importance-value">([^<]+)<\/span>/g)];
+    assert.deepEqual(rows.map(([, label, value]) => [label, value]),
+        expected.map(([, label], index) => [label, index.toFixed(2)]));
+});

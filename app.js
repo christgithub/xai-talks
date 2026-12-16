@@ -5,17 +5,17 @@ const TRUST_RATINGS_KEY = 'prediction-trust-ratings';
 let participantId = null;
 let canViewShapExplanations = false;
 
-const FLOW_FEATURE_NAMES = [
-    'Fwd IAT Mean',
-    "Flow IAT Mean (µs)",
-    'Fwd IAT Max (µs)',
-    'Flow Packets/s (packets/s)',
-    'Bwd Packets/s (packets/s)',
-    'Flow IAT Max (µs)',
-    'Flow Bytes/s (bytes/s)',
-    'Init_Win_bytes_backward (bytes)',
-    'Flow Duration (µs)',
-    'Fwd Packets/s (packets/s)'
+const FLOW_FEATURES = [
+    {name: 'Fwd IAT Mean', label: 'Fwd IAT Mean (µs)'},
+    {name: 'Flow IAT Mean', label: 'Flow IAT Mean (µs)'},
+    {name: 'Fwd IAT Max', label: 'Fwd IAT Max (µs)'},
+    {name: 'Flow Packets/s', label: 'Flow Packets/s (packets/s)'},
+    {name: 'Bwd Packets/s', label: 'Bwd Packets/s (packets/s)'},
+    {name: 'Flow IAT Max', label: 'Flow IAT Max (µs)'},
+    {name: 'Flow Bytes/s', label: 'Flow Bytes/s (bytes/s)'},
+    {name: 'Init_Win_bytes_backward', label: 'Init_Win_bytes_backward (bytes)'},
+    {name: 'Flow Duration', label: 'Flow Duration (µs)'},
+    {name: 'Fwd Packets/s', label: 'Fwd Packets/s (packets/s)'}
 ];
 
 function getUserId() {
@@ -141,11 +141,11 @@ function renderGlobalImportance(features) {
         features.map(feature => [String(feature.feature), feature.feature_value])
     );
 
-    const flowFeatures = FLOW_FEATURE_NAMES.map((featureName, index) => ({
+    const flowFeatures = FLOW_FEATURES.map(({name, label}, index) => ({
         rank: index + 1,
-        feature: featureName,
-        featureValue: featureValuesByName.has(featureName)
-            ? featureValuesByName.get(featureName)
+        feature: label,
+        featureValue: featureValuesByName.has(name)
+            ? featureValuesByName.get(name)
             : null
     }));
 
