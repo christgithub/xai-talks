@@ -98,7 +98,7 @@ function createApp({ connect = getConnection, secret = sessionSecret() } = {}) {
     sameSite: 'lax',
     secure: true
   }));
-  const asyncRoute = handler => (req, res, next) => Promise.resolve(handler(req, res)).catch(next);
+  const asyncRoute = handler => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
   const authenticated = (req, res, next) => {
     if (req.session.participant_id == null) return res.status(401).json({ error: 'Not authenticated' });
     next();
