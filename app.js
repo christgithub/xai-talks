@@ -6,16 +6,16 @@ let participantId = null;
 let canViewShapExplanations = false;
 
 const FLOW_FEATURE_NAMES = [
-    'Fwd IAT Mean',
-    'Flow IAT Mean',
-    'Fwd IAT Max',
-    'Flow Packets/s',
-    'Bwd Packets/s',
-    'Flow IAT Max',
-    'Flow Bytes/s',
-    'Init_Win_bytes_backward',
-    'Flow Duration',
-    'Fwd Packets/s'
+    'Fwd IAT Mean (µs)',
+    'Flow IAT Mean (µs)',
+    'Fwd IAT Max (µs)',
+    'Flow Packets/s (packets/s)',
+    'Bwd Packets/s (packets/s)',
+    'Flow IAT Max (µs)',
+    'Flow Bytes/s (bytes/s)',
+    'Init_Win_bytes_backward (bytes)',
+    'Flow Duration (µs)',
+    'Fwd Packets/s (packets/s)'
 ];
 
 function getUserId() {
