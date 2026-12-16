@@ -110,7 +110,7 @@ function createApp({ connect = getConnection, secret = sessionSecret() } = {}) {
       await connection.end();
     }
   };
-  const sendPage = (res, filename) => res.sendFile(path.join(apiDir, filename));
+  const sendPage = (res, filename) => res.sendFile(path.join(apiDir, 'public', filename));
 
   app.get('/', (req, res) => res.redirect('/api/'));
   app.get('/api/', (req, res) => sendPage(res, req.session.participant_id == null ? 'index.html' : 'predictions.html'));
