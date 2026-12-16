@@ -22,6 +22,10 @@ and start it with:
 docker compose up -d --build api
 ```
 
+Prediction values are displayed to two decimal places. SHAP charts are
+generated when the prediction loader runs, so rerun `make docker-run` to
+update existing chart images after changing chart formatting.
+
 ## Session secret
 
 The API reads its session-signing key from `api/secrets/api_session_secret`.

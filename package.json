@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node http/server.js",
-    "test": "node --test http/server.test.js"
+    "test": "node --test http/server.test.js app.test.js"
   },
   "engines": {
     "node": ">=18"

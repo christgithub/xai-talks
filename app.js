@@ -82,9 +82,11 @@ function escapeHtml(value) {
     return element.innerHTML;
 }
 
-function formatNumber(value, digits = 4) {
-    if (!Number.isFinite(value)) return '—';
-    return Number(value).toFixed(digits);
+function formatNumber(value) {
+    if (value === null || value === undefined || (typeof value !== 'number' && typeof value !== 'string')
+        || (typeof value === 'string' && !value.trim())) return '—';
+    const number = Number(value);
+    return Number.isFinite(number) ? number.toFixed(2) : '—';
 }
 
 function renderFeatureList(features, positive) {
@@ -93,7 +95,7 @@ function renderFeatureList(features, positive) {
     }
 
     return features.map(feature => `
-        <div class="feature-item" title="Feature value: ${escapeHtml(feature.feature_value)}">
+        <div class="feature-item" title="Feature value: ${formatNumber(feature.feature_value)}">
             <span class="feature-name">${escapeHtml(feature.feature)}</span>
             <span class="feature-value ${positive ? 'positive' : 'negative'}">
                 ${positive ? '+' : ''}${formatNumber(feature.shap_value)}
@@ -154,10 +156,10 @@ function renderGlobalImportance(features) {
     const renderColumn = (columnFeatures) => `
         <div class="feature-list">
             ${columnFeatures.map(feature => `
-                <div class="feature-item" title="Row feature value: ${escapeHtml(feature.featureValue)}">
+                <div class="feature-item" title="Row feature value: ${formatNumber(feature.featureValue)}">
                     <span class="global-rank">${feature.rank}</span>
                     <span class="feature-name">${escapeHtml(feature.feature)}</span>
-                    <span class="importance-value">${formatNumber(Number(feature.featureValue))}</span>
+                    <span class="importance-value">${formatNumber(feature.featureValue)}</span>
                 </div>
             `).join('')}
         </div>
