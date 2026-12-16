@@ -95,13 +95,31 @@ function createApp({ connect = getConnection, secret = sessionSecret() } = {}) {
     keys: [secret],
     httpOnly: true,
     sameSite: 'lax',
-    secure: false
+    secure: true
   }));
   const asyncRoute = handler => (req, res, next) => Promise.resolve(handler(req, res)).catch(next);
   const authenticated = (req, res, next) => {
     if (req.session.participant_id == null) return res.status(401).json({ error: 'Not authenticated' });
     next();
   };
+
+  const canViewShap = asyncRoute(async (req, res, next) => {
+  if (req.session.participant_id == null) {
+    return res.sendStatus(404);
+  }
+
+  const allowed = await withConnection(async connection => {
+    const [rows] = await connection.execute(
+      queries.participant_permissions,
+      [req.session.participant_id]
+    );
+    return Boolean(rows[0]?.can_view_shap_explanations);
+  });
+
+  if (!allowed) return res.sendStatus(404);
+  next();
+});
+
   const withConnection = async callback => {
     const connection = await connect();
     try {
@@ -127,6 +145,19 @@ function createApp({ connect = getConnection, secret = sessionSecret() } = {}) {
     if (!/^shap_[0-9]+\.png$/.test(req.params.filename)) return res.sendStatus(404);
     return res.sendFile(path.join(apiDir, 'assets', 'charts', req.params.filename));
   });
+  app.get(
+  '/api/assets/charts/:filename',
+  canViewShap,
+  (req, res) => {
+    if (!/^shap_[0-9]+\.png$/.test(req.params.filename)) {
+      return res.sendStatus(404);
+    }
+
+    return res.sendFile(
+      path.join(apiDir, 'assets', 'charts', req.params.filename)
+    );
+  }
+);
   app.get('/app.js', (req, res) => res.sendFile(path.join(apiDir, 'app.js')));
 
   app.get('/api/predictions', authenticated, asyncRoute(async (req, res) => {
