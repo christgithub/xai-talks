@@ -88,6 +88,7 @@ function decodeJson(value, fallback) {
 
 function createApp({ connect = getConnection, secret = sessionSecret() } = {}) {
   const app = express();
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(express.json());
   app.use(cookieSession({
