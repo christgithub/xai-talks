@@ -60,9 +60,9 @@ function getConnection() {
   return mysql.createConnection({
     host: process.env.MYSQL_HOST ?? readSetting('HOST'),
     port,
-    database: readSetting('DATABASE'),
-    user: readSetting('USER'),
-    password: process.env.DB_PASSWORD ?? readSetting('PASSWORD'),
+    database: process.env.MYSQL_DATABASE ?? readSetting('DATABASE'),
+    user: process.env.MYSQL_USER ?? readSetting('USER'),
+    password: process.env.MYSQL_PASSWORD ?? readSetting('PASSWORD'),
     charset: 'utf8mb4',
     dateStrings: true
   });
