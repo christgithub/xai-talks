@@ -122,10 +122,11 @@ function createApp({ connect = getConnection, secret = sessionSecret() } = {}) {
   for (const filename of ['index.html', 'styles.css', 'login.js', 'app.js']) {
     app.get(`/api/${filename}`, (req, res) => sendPage(res, filename));
   }
- app.get('/api/assets/charts/:filename', (req, res) => {⏎
-    if (!/^shap_[0-9]+\.png$/.test(req.params.filename)) return res.sendStatus(404);⏎
-    return res.sendFile(path.join(apiDir, 'assets', 'charts', req.params.filename));⏎
-  });⏎
+ app.get('/api/assets/charts/:filename', (req, res) => {
+
+    if (!/^shap_[0-9]+\.png$/.test(req.params.filename)) return res.sendStatus(404);
+    return res.sendFile(path.join(apiDir, 'assets', 'charts', req.params.filename));
+  });
   app.get('/app.js', (req, res) => res.sendFile(path.join(apiDir, 'app.js')));
 
   app.get('/api/predictions', authenticated, asyncRoute(async (req, res) => {
