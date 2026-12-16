@@ -112,6 +112,7 @@ function createApp({ connect = getConnection, secret = sessionSecret() } = {}) {
   };
   const sendPage = (res, filename) => res.sendFile(path.join(apiDir, 'public', filename));
 
+  app.get('/app.js', (req, res) => res.sendFile(path.join(apiDir, 'app.js')));
   app.get('/', (req, res) => res.redirect('/api/'));
   app.get('/api/', (req, res) => sendPage(res, req.session.participant_id == null ? 'index.html' : 'predictions.html'));
   app.get('/api/predictions.html', (req, res) => {
@@ -121,10 +122,11 @@ function createApp({ connect = getConnection, secret = sessionSecret() } = {}) {
   for (const filename of ['index.html', 'styles.css', 'login.js', 'app.js']) {
     app.get(`/api/${filename}`, (req, res) => sendPage(res, filename));
   }
-  app.get('/api/assets/charts/:filename', (req, res) => {
-    if (!/^shap_[0-9]+\.png$/.test(req.params.filename)) return res.sendStatus(404);
-    return res.sendFile(path.join(apiDir, 'assets', 'charts', req.params.filename));
-  });
+ app.get('/api/assets/charts/:filename', (req, res) => {⏎
+    if (!/^shap_[0-9]+\.png$/.test(req.params.filename)) return res.sendStatus(404);⏎
+    return res.sendFile(path.join(apiDir, 'assets', 'charts', req.params.filename));⏎
+  });⏎
+  app.get('/app.js', (req, res) => res.sendFile(path.join(apiDir, 'app.js')));
 
   app.get('/api/predictions', authenticated, asyncRoute(async (req, res) => {
     const predictions = await withConnection(async connection => {
